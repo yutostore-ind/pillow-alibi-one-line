@@ -8,6 +8,9 @@ const entry =
 if (entry.trim().length === 0 || [...entry].length > MAX_ENTRY_CHARS) {
   throw new Error(`entry must be 1-${MAX_ENTRY_CHARS} characters`);
 }
+if (/https?:|www\./i.test(entry)) {
+  throw new Error("entry must not contain links");
+}
 
 const out = process.env.ENTRY_OUT ?? "/output/entry.txt";
 mkdirSync(dirname(out), { recursive: true });
