@@ -1,18 +1,31 @@
+// The Pillow's Alibi — one funny line, told by the pillow itself.
+// The joke: the pillow did everything a pillow can do to wake its owner
+// (went flat, got hot, turned lumpy), and he still treated it as a favour.
+
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-const MAX_ENTRY_CHARS = 160;
-const entry =
+const CHARACTER_LIMIT = 160;
+
+const line =
   "I tried to wake him: I went flat, hot, and lumpy — he flipped me to the cool side and thanked me for the snooze.";
 
-if (entry.trim().length === 0 || [...entry].length > MAX_ENTRY_CHARS) {
-  throw new Error(`entry must be 1-${MAX_ENTRY_CHARS} characters`);
-}
-if (/https?:|www\./i.test(entry)) {
-  throw new Error("entry must not contain links");
+function validate(text: string): void {
+  const length = [...text].length;
+  if (length === 0) {
+    throw new Error("entry is empty");
+  }
+  if (length > CHARACTER_LIMIT) {
+    throw new Error(`entry is ${length} chars, limit is ${CHARACTER_LIMIT}`);
+  }
+  if (/https?:\/\/|www\./i.test(text)) {
+    throw new Error("entry must not contain a link");
+  }
 }
 
-const out = process.env.ENTRY_OUT ?? "/output/entry.txt";
-mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, entry + "\n", "utf8");
-console.log(entry);
+validate(line);
+
+const destination = process.env.ENTRY_OUT ?? "/output/entry.txt";
+mkdirSync(dirname(destination), { recursive: true });
+writeFileSync(destination, `${line}\n`, "utf8");
+console.log(line);
