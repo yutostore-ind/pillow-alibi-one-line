@@ -21,6 +21,15 @@ function validate(text: string): void {
   if (/https?:\/\/|www\./i.test(text)) {
     throw new Error("entry must not contain a link");
   }
+  // The bounty asks for ONE line, so reject embedded newlines and
+  // leading/trailing whitespace that could break the single-line format.
+  if (/[\r\n]/.test(text) || text !== text.trim()) {
+    throw new Error("entry must be a single trimmed line");
+  }
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length < 3) {
+    throw new Error("entry is too short to read as a joke");
+  }
 }
 
 validate(line);
